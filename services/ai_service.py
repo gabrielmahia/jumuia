@@ -148,7 +148,7 @@ def diagnose() -> dict:
         }
 
     # Try a minimal call
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
+    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
     body = json.dumps({"contents":[{"parts":[{"text":"hi"}]}]}).encode()
     req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "x-goog-api-key": key}, method="POST")
     try:
