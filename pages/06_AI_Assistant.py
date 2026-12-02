@@ -85,16 +85,16 @@ def _get_key():
     return os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
 
 def _post(path, payload, api_key, timeout=30):
-    url = f"{_BASE}{path}?key={api_key}"
+    url = f"{_BASE}{path}"
     body = json.dumps(payload).encode()
     req = urllib.request.Request(url, data=body,
-                                 headers={"Content-Type": "application/json"}, method="POST")
+                                 headers={"Content-Type": "application/json", "x-goog-api-key": api_key}, method="POST")
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read())
 
 def _get_json(path, api_key, timeout=15):
-    url = f"{_BASE}{path}?key={api_key}"
-    with urllib.request.urlopen(url, timeout=timeout) as r:
+    req = urllib.request.Request(f"{_BASE}{path}", headers={"x-goog-api-key": api_key})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read())
 
 @st.cache_data(ttl=3600, show_spinner=False)

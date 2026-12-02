@@ -67,13 +67,13 @@ def _api_key() -> str:
 
 def _call_once(prompt: str, model: str, version: str, api_key: str) -> str:
     url = (f"https://generativelanguage.googleapis.com"
-           f"/{version}/models/{model}:generateContent?key={api_key}")
+           f"/{version}/models/{model}:generateContent")
     body = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"maxOutputTokens": 1024, "temperature": 0.7}
     }).encode("utf-8")
     req = urllib.request.Request(url, data=body,
-                                 headers={"Content-Type": "application/json"},
+                                 headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
                                  method="POST")
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
@@ -148,9 +148,9 @@ def diagnose() -> dict:
         }
 
     # Try a minimal call
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
     body = json.dumps({"contents":[{"parts":[{"text":"hi"}]}]}).encode()
-    req = urllib.request.Request(url, data=body, headers={"Content-Type":"application/json"}, method="POST")
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "x-goog-api-key": key}, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
             data = json.loads(r.read())
