@@ -318,10 +318,11 @@ if _is_admin_view:
                 "Requires ANTHROPIC_API_KEY in Streamlit secrets."
             )
         )
-    
 
-    tab_chat, tab_translate, tab_homily, tab_insights, tab_comms = st.tabs([
-    # tabs intentionally kept simple
+
+# ── Tabs ─────────────────────────────────────────────────────────────────────
+# Outside the admin block: every visitor needs these.
+tab_chat, tab_translate, tab_homily, tab_insights, tab_comms = st.tabs([
     "💬 Chat", "🌍 Translation", "📖 Homily Helper", "📊 Parish Insights", "📣 Announcements"
 ])
 
