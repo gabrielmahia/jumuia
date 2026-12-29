@@ -44,7 +44,7 @@ CONSUMER_KEY    = os.getenv("MPESA_CONSUMER_KEY", "")
 CONSUMER_SECRET = os.getenv("MPESA_CONSUMER_SECRET", "")
 SHORTCODE       = os.getenv("MPESA_SHORTCODE", "174379")     # Daraja sandbox default
 PASSKEY         = os.getenv("MPESA_PASSKEY", "")
-CALLBACK_URL    = os.getenv("MPESA_CALLBACK_URL", "https://your-app.streamlit.app/mpesa/callback")
+CALLBACK_URL    = os.getenv("MPESA_CALLBACK_URL", "")   # no default: Safaricom posts the giver's phone number and amount to this address
 
 DB_PATH = Path(os.getenv("CNT_DB_PATH", "data/parishes.db"))
 
@@ -111,6 +111,9 @@ def initiate_stk_push(
     token = get_access_token()
     if not token:
         return _creds_missing_response()
+    if not CALLBACK_URL.startswith("https://"):
+        return {**_creds_missing_response(), "message": "MPESA_CALLBACK_URL is not set to an https address you control. No request was sent.",
+                "error": "CALLBACK_URL_MISSING"}
 
     timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
     password = base64.b64encode(
