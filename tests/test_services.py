@@ -122,6 +122,15 @@ def test_mpesa_missing_credentials_returns_graceful_error():
     assert result["error"] == "CREDENTIALS_MISSING"
 
 
+def test_no_payment_request_without_a_callback_address(monkeypatch):
+    """The default used to be a placeholder address that anyone could register and receive givers' payment details."""
+    import services.mpesa_service as ms
+    monkeypatch.setattr(ms, "get_access_token", lambda: "token")
+    monkeypatch.setattr(ms, "CALLBACK_URL", "")
+    monkeypatch.setattr(ms.requests, "post", lambda *a, **k: (_ for _ in ()).throw(AssertionError("sent")))
+    assert ms.initiate_stk_push("254700000000", 100)["error"] == "CALLBACK_URL_MISSING"
+
+
 def test_mpesa_callback_parse_success():
     from services.mpesa_service import handle_callback
     payload = {
