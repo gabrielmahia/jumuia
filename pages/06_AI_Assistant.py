@@ -2,6 +2,7 @@
 AI Parish Assistant — self-contained. No service abstraction.
 Auto-discovers available models via /v1beta/models.
 """
+import html
 import os
 import json
 import time
@@ -352,17 +353,21 @@ with tab_chat:
             unsafe_allow_html=True,
         )
 
+    def _shown(text) -> str:
+        """Text for the chat bubbles, which are raw HTML: a question or an AI reply must not add links, buttons or tracking images to the page."""
+        return html.escape(str(text)).replace("![", "!&#91;")
+
     for msg in st.session_state.chat_history:
         if msg["role"] == "user":
             st.markdown(f"""<div style="display:flex;gap:.75rem;margin:.6rem 0;">
   <span style="font-size:1.4rem">😊</span>
-  <div style="background:rgba(11,31,58,0.06);border-radius:12px;padding:.6rem 1rem;flex:1;font-size:0.95rem;">{msg['content']}</div>
+  <div style="background:rgba(11,31,58,0.06);border-radius:12px;padding:.6rem 1rem;flex:1;font-size:0.95rem;">{_shown(msg['content'])}</div>
 </div>""", unsafe_allow_html=True)
         else:
             badge = "" if _live else " <small style='color:#C9A84C;font-size:.68rem'>(demo)</small>"
             st.markdown(f"""<div style="display:flex;gap:.75rem;margin:.6rem 0;">
   <span style="font-size:1.4rem">✝️</span>
-  <div style="background:rgba(201,168,76,.08);border-left:3px solid #C9A84C;border-radius:0 12px 12px 0;padding:.6rem 1rem;flex:1;font-size:0.95rem;">{msg['content']}{badge}</div>
+  <div style="background:rgba(201,168,76,.08);border-left:3px solid #C9A84C;border-radius:0 12px 12px 0;padding:.6rem 1rem;flex:1;font-size:0.95rem;">{_shown(msg['content'])}{badge}</div>
 </div>""", unsafe_allow_html=True)
 
     if st.session_state.chat_history:
